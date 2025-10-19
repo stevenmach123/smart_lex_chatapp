@@ -1,0 +1,21 @@
+.popup{
+    position:absolute;
+    top: 0;
+    left: 0;
+    padding:0.5em;
+    box-shadow: 0 0 32px 100vmax rgba(0, 0, 0, 0.5);
+}
+.no_button{
+    border:none;
+    background-color:transparent;
+    background-repeat: no-repeat;
+    padding: 0;
+    cursor: pointer;
+    overflow: hidden;
+    outline: none;
+
+}
+.edge_left {
+    top:0;
+    right:0;
+}
