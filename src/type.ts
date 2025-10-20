@@ -7,9 +7,9 @@ import { useNavigate } from "react-router-dom";
 import { signInProp, signUpProp } from './type2';
 
 
-export const userpoolid = "us-east-1_j5uLFDn7I"
-export const clientid = "5f3o5e6rnj4nv6gaphobdb91ji"
-export const  identityPoolId = "us-east-1:cc273fe8-c7a9-484f-af95-6b87fde69ea2"
+export const userpoolid = ""
+export const clientid = ""
+export const  identityPoolId = ""
 export const cup = new cog.CognitoUserPool({
     UserPoolId: userpoolid,
     ClientId: clientid,
