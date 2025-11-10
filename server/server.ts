@@ -27,9 +27,9 @@ app.use(express.json({limit:'1gb'}));
 app.use(express.urlencoded({ extended: true }));
 const cip = new pro.CognitoIdentityProvider({region:'us-east-1'})   
 
-const userpoolid = "us-east-1_fz9Xqf1sq"
-const ClientId  = "t610eakl7nroij3d8r5sd0m25"
-const  identityPoolId = "us-east-1:cc273fe8-c7a9-484f-af95-6b87fde69ea2"
+const userpoolid = ""
+const ClientId  = ""
+const  identityPoolId = ""
 const credential1 = fromCognitoIdentityPool({client: new CognitoIdentity({region:'us-east-1'}),identityPoolId})
 
 let cup = new cog.CognitoUserPool({ClientId,UserPoolId:userpoolid})
