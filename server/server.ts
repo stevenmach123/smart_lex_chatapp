@@ -255,7 +255,7 @@ const temperature =0.4
 const model = new openi.ChatOpenAI({
     modelName: "gpt-4o-mini",
     temperature,
-    apiKey:open,maxTokens:2500
+    maxTokens:2500
   });
 
 app.post('/ai/',async (req: Request, res: Response) => {
