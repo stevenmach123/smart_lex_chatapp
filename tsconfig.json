@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "target": "es6",
+    "target": "es2022",
     "lib": [
       "dom",
       "dom.iterable",
@@ -13,7 +13,7 @@
     "strict": false,
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
-    "module": "ESNext",
+    "module": "esnext",
     "resolveJsonModule": true,
     "moduleResolution": "node",
     "isolatedModules": true,
@@ -22,8 +22,10 @@
     "baseUrl": "src",
     "paths": {
       "@/*": ["*"]
-    }
+    },
+    
   },
+  "ts-node": {"esm": true},  
   "include": [
     "src/**/*","src/*"
 , "react-app-env.d.ts", "src/reportWebVitals.ts",    ]

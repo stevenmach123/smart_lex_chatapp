@@ -10,6 +10,7 @@ import { signInProp, signUpProp } from './type2';
 export const userpoolid = ""
 export const clientid = ""
 export const  identityPoolId = ""
+
 export const cup = new cog.CognitoUserPool({
     UserPoolId: userpoolid,
     ClientId: clientid,
@@ -17,11 +18,12 @@ export const cup = new cog.CognitoUserPool({
   });
 
   
-const credential1 = fromCognitoIdentityPool({client: new CognitoIdentity({region:'us-east-1'}),identityPoolId})
+export const credential1 = fromCognitoIdentityPool({client: new CognitoIdentity({region:'us-east-1'}),identityPoolId})
 
 export const cip = new CognitoIdentityProvider({credentials:credential1,region:'us-east-1'})   
 export const ses  = new SES({credentials:credential1,region:'us-east-1'})
-
+export const folder_user_img = "folder1"
+export const folder_user_img2 = "folder2"
 export const Signup1 = (body:{[key:string]:any},{navi,usernameref}:signUpProp):Promise<cog.ISignUpResult>=>{
     const  {email,gender,username,password,firstname,lastname} = body
 

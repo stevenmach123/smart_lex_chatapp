@@ -1,0 +1,28 @@
+.tab1{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border:0px solid red
+}
+.tab_suggest {
+    display: flex;
+    flex-direction: row;
+    gap:0.3em;
+    flex-wrap: wrap;
+   
+}
+.suggest{
+  max-width: 8em;           /* set your desired width */
+  white-space: nowrap;    /* keep text on one line */
+  overflow: hidden;       /* hide overflow text */
+  text-overflow: ellipsis; 
+  padding:0.2 0.1em;
+  background-color: rgb(237, 243, 244);
+
+  box-shadow: 0 0px 1px 1.5px rgba(0, 0, 0, 0.1);
+}
+.count_item{
+    border:2px solid black;
+    padding:0.1em;
+    width:fit-content;
+}

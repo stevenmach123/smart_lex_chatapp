@@ -16,6 +16,7 @@ import CreateContext from './Component2/CreateContext';
 import ChatPage from './Component1/ChatPage';
 import SetPass from './Component1/SetPass';
 import Missing from './Component2/Missing'
+import Setting from './Component1/Setting';
 function App() {
   return (
     <div className="App">
@@ -30,7 +31,8 @@ function App() {
             <Route path="/set_pass" element={<SetPass/>}></Route>
             <Route element={<RequireUser/>}>
               <Route path="mypage" element={<Mypage/>} ></Route>
-              <Route path="mychat" element={<ChatPage/>}></Route>
+              <Route path="mychat/*" element={<ChatPage/>}></Route>
+              <Route path="setting" element={<Setting/>}> </Route>
             </Route>
             <Route path="*" element={<Missing/>}> </Route>
           </Route>

@@ -7,6 +7,7 @@
   box-shadow: 0 1px 2px 0.3px rgba(0, 0, 0, 0.1);
 
 }
+
 .middle{
   display: flex;
   flex-direction:column;
@@ -32,11 +33,12 @@
   column-gap: 1em;
   width:10vw;
   row-gap: 1px;
+
   display:grid;
 
 }
 .flex_expand{
-  flex:1;
+
   border:0px solid black;
   display: flex;
   flex-direction: column;
@@ -112,6 +114,16 @@
   color: rgb(239, 243, 245); 
 }
 .test {
-  border:1px solid black
+  border:1px solid black;;
+ 
 }
 /*navi bar*/
+
+@media  (max-width: 480px) {
+  .App {
+    width: 99vw;           /* Fill more of the screen */ 
+  }.flex_expand{
+    height: 86vh;
+  }
+  
+}

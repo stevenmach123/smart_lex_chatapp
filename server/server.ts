@@ -1,21 +1,41 @@
-import express,{Response,Request} from 'express'
+import express,{Response,Request} from "express"
 import cors from 'cors'
-import cog,{CognitoUserAttribute} from 'amazon-cognito-identity-js'
-import {CognitoIdentityProvider, GetUserCommandInput} from '@aws-sdk/client-cognito-identity-provider'
-import {SES} from '@aws-sdk/client-ses'
-import {DynamoDB} from '@aws-sdk/client-dynamodb'
-import {DynamoDBDocument} from '@aws-sdk/lib-dynamodb'
-import * as readline from 'readline';
-import crypto from 'crypto'
+import cog from 'amazon-cognito-identity-js'
+import pro from '@aws-sdk/client-cognito-identity-provider'
+import {CognitoIdentity, CognitoIdentityClient} from '@aws-sdk/client-cognito-identity'
+import { fromCognitoIdentityPool} from '@aws-sdk/credential-provider-cognito-identity'
+
+import * as openi from "@langchain/openai";
+import *  as mes from "@langchain/core/messages"
+import *  as prom from "@langchain/core/prompts"
+import { DynamoDB } from "@aws-sdk/client-dynamodb";
+import { DynamoDBDocument } from "@aws-sdk/lib-dynamodb";
+import {GetObjectCommand, S3} from '@aws-sdk/client-s3'
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
+import  readline from 'readline';
+import  crypto from 'crypto'
 const app = express();
 const PORT = 3080
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-const cip = new CognitoIdentityProvider({region:'us-east-1'})   
+app.use(cors({origin:["https://dx4k3cm6-3000.use.devtunnels.ms","http://localhost:3000"],credentials:true
 
+}));
+
+
+
+
+app.use(express.json({limit:'1gb'}));
+app.use(express.urlencoded({ extended: true }));
+const cip = new pro.CognitoIdentityProvider({region:'us-east-1'})   
+const open  =  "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"
 const userpoolid = "us-east-1_fz9Xqf1sq"
-let cup = new cog.CognitoUserPool({ClientId:"t610eakl7nroij3d8r5sd0m25",UserPoolId:userpoolid})
+const ClientId  = "t610eakl7nroij3d8r5sd0m25"
+const  identityPoolId = "us-east-1:cc273fe8-c7a9-484f-af95-6b87fde69ea2"
+const credential1 = fromCognitoIdentityPool({client: new CognitoIdentity({region:'us-east-1'}),identityPoolId})
+
+let cup = new cog.CognitoUserPool({ClientId,UserPoolId:userpoolid})
+const dbb = new DynamoDB({region:'us-east-1',credentials:credential1})
+const db = DynamoDBDocument.from(dbb)
+const s3 = new S3({region:'us-east-1',credentials:credential1})
 const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout
@@ -27,10 +47,9 @@ app.post('/test/signup', (req: Request, res: Response) => {
     
 
     if(email && parseInt(phone) && password){
-        console.log("hi")
-        const atr = [new CognitoUserAttribute({Name:"preferred_username",Value:"hi"}), 
-            new CognitoUserAttribute({Name:"phone_number",Value:`+1${phone}`}),
-            new CognitoUserAttribute({Name:"email",Value:email}),
+        const atr = [new cog.CognitoUserAttribute({Name:"preferred_username",Value:"hi"}), 
+            new cog.CognitoUserAttribute({Name:"phone_number",Value:`+1${phone}`}),
+            new cog.CognitoUserAttribute({Name:"email",Value:email}),
         ] 
         let cu_data = {Pool:cup,Username:email}
         let cu=  new cog.CognitoUser(cu_data)
@@ -39,7 +58,7 @@ app.post('/test/signup', (req: Request, res: Response) => {
             if(err){
                 return res.status(403).json(`err ${err}`);}
     
-            return res.status(200).json({session:result.user.getSignInUserSession()})
+            return res.status(200).json({session:result?.user.getSignInUserSession()})
            
         })    
     }else
@@ -50,7 +69,7 @@ app.post('/test/signup', (req: Request, res: Response) => {
 app.post('/test/reau',async (req: Request, res: Response)=>{
     const {email } = req.body
     try{
-    const code = await cip.resendConfirmationCode({ClientId:"t610eakl7nroij3d8r5sd0m25",Username:email})
+    const code = await cip.resendConfirmationCode({ClientId,Username:email})
     console.log(code)
     return res.status(200).json()
     }catch(e){
@@ -114,7 +133,7 @@ app.post('/test/signin',(req: Request, res: Response) => {
             if((err.message as string).indexOf("not confirmed") >=0){
                 let u = await cip.adminGetUser({Username:email,UserPoolId:userpoolid})
                 if(u.UserStatus == "UNCONFIRMED"){
-                    cip.resendConfirmationCode({Username:email,ClientId:"t610eakl7nroij3d8r5sd0m25"})
+                    cip.resendConfirmationCode({Username:email,ClientId})
                     let exist =false
                     while(!exist){
                         const code:string = await new Promise((resolve,reject)=>{
@@ -169,10 +188,41 @@ app.get('/token',(req: Request, res: Response)=>{
     res.json(v)
 
 })
-app.get('/test/prompt',async (req: Request, res: Response)=>{
-    
+app.get('/token2',(req: Request, res: Response)=>{
+    let v=  crypto.randomBytes(1).toString('hex')
+    res.json(v)
+
+})
+app.use('/hash',express.raw({ limit:'1gb',type: 'application/octet-stream' }))
+app.post('/hash',(req: Request, res: Response)=>{
+    //console.log("hash is",req.body)
+    const newFileHash = crypto.createHash('SHA-256').update(req.body).digest('hex');
+    console.log("hash",newFileHash)
+    res.json(newFileHash)
 })
 
+
+const table1 = 'good_friend'
+const table2 = 'chat_friend'
+const bucket1= 'friend-chat'
+app.get('/test/s3',async (req: Request, res: Response)=>{
+    const {folder,name}=req.body
+    try{
+    const s =await s3.getObject({Bucket:bucket1,Key:`${folder}/${name}`})
+    res.json(s)
+    }catch(e){
+        res.status(402).json(`${e.message}`)
+    }
+})
+app.get('/test/s31',async (req: Request, res: Response)=>{
+    const {folder,name}=req.body
+    try{
+    const s =await getSignedUrl(s3,new GetObjectCommand({Bucket:bucket1,Key:`${folder}/e.png`}))
+    res.json(s)
+    }catch(e){
+        res.status(402).json(`${e.message}`)
+    }
+})
 
 
 
@@ -195,3 +245,78 @@ app.listen(PORT, () => {
 //         ses.verifyEmailAddress({EmailAddress:email})
     
 // }
+
+
+
+
+
+/////
+const temperature =0.4
+const model = new openi.ChatOpenAI({
+    modelName: "gpt-4o-mini",
+    temperature,
+    apiKey:open,maxTokens:2500
+  });
+
+app.post('/ai/',async (req: Request, res: Response) => {
+    try{
+    const v = [{name:'k',message:'can you explain why you submit homework late?'},{name:'m',message:'i am sorry because...'} ]
+    const v1 = req.body
+    const {to,from,ai_select,from_des} = req.query 
+    console.log(to,v1.length)
+    const c = v1.map(item => new mes.HumanMessage(`${item.firstname} ${item.lastname}: ${item.message}`))
+    let template:prom.ChatPromptTemplate = null
+    if(ai_select=="2" && from_des){
+        console.log('temple2')
+        template = prom.ChatPromptTemplate.fromMessages([
+            ['system','analyzing this chat:'],...c,
+            ['system',`Based on the chat context, suggest 3 options of a next good message person name ${from} could response toward name ${to}.Each message is seperate \n`]
+            ,['system',`Chat message is just precontext, coordinate each reponse of person name ${from} with main purpose:${from_des}`]
+            ]);
+    }else{
+        template = prom.ChatPromptTemplate.fromMessages([
+            ['system','analyzing this chat:'],...c,
+            ['system',`Based on the chat context, suggest 3 options of a next good message person name ${from} could response toward name ${to}.Each message is seperate \n`]
+        
+            ]);
+    }
+
+
+    let chain =  template.pipe(model)
+    const result =await chain.invoke({}) 
+
+    const result1 = (result.content as string).split('\n') 
+    console.log(parse1(result1))
+    res.json({content:parse1(result1),content_ori:result.content,result:result.response_metadata})
+    }catch(e){
+        res.status(402).json({message:e.message,name:e?.name})
+    }
+    
+})
+const parse1 = (mes:string[]):string[]=>{
+    let result2 = mes.filter(sen=>{
+        let w = sen.replace(/[\"\n]/g,'').trim()
+        if(w?.length)
+            return w
+        else 
+            return false
+    }) 
+    result2  = result2.map(sen=>sen.replace(/[\"\n]/g,'').trim())
+    console.log("result2",result2)
+    let idx = result2.map(sen=>{
+        return sen.search(/[\/.\n:-]/)
+    }) 
+    let result3 = []
+    for(let i=0;i<result2.length;i++){
+        let count = 0
+        for(let y of result2[i].substring(0,idx[i]+1)){
+            if(y== " ")
+                count += 1 
+        }
+        if(count <=1)
+            result3.push(result2[i].substring(idx[i]+1).trim())
+        else  
+            result3.push(result2[i].trim())
+    }
+    return result3
+}

@@ -1,0 +1,11 @@
+.par{
+    height: 300px;
+    width:50%;
+    display: flex;
+    align-items:flex-end;
+    border:1px solid red;
+}
+.item{
+    width:fit-content;
+    border:1px solid red;
+}

@@ -1,5 +1,5 @@
 import React, { Dispatch,SetStateAction,createContext, MutableRefObject, RefObject, useContext, useEffect, useRef, useState } from 'react'
-import { cip, cup,identityPoolId, UserF, userpoolid, HelpStorage, Hasy, RestoreSession } from 'type';
+import { cip, cup,identityPoolId, UserF, userpoolid, HelpStorage, Hasy, RestoreSession, credential1, folder_user_img } from 'type';
 import * as cog from 'amazon-cognito-identity-js'
 import { SetURLSearchParams, useNavigate, useSearchParams} from 'react-router-dom';
 import { CognitoIdentityCredentialProvider, fromCognitoIdentityPool } from '@aws-sdk/credential-provider-cognito-identity';
@@ -9,6 +9,8 @@ import { UserProp, wsUrl } from 'type2';
 import {ApiGatewayManagementApi} from '@aws-sdk/client-apigatewaymanagementapi'
 import {DynamoDB} from '@aws-sdk/client-dynamodb'
 import {DynamoDBDocument} from '@aws-sdk/lib-dynamodb'
+import {GetObjectCommand, S3, S3Client} from '@aws-sdk/client-s3'
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner"; 
 type contextProp  = {
   usernameref?:MutableRefObject<string>,
   SignOut?:()=>void,
@@ -26,8 +28,9 @@ type contextProp  = {
   UseSearchParams?:SetURLSearchParams,
   db?:MutableRefObject<DynamoDBDocument>,
   Socket?:WebSocket,
-  
-  cu ?:MutableRefObject<cog.CognitoUser>
+  ss3 ?:MutableRefObject<S3Client>,
+  cu ?:MutableRefObject<cog.CognitoUser>,
+  getSes?:()=>Promise<cog.CognitoUserSession|null>
 }
 
 const v = createContext<contextProp>({})
@@ -47,7 +50,7 @@ export default function CreateContext({children}:{children:React.ReactNode}) {
   const [Socket,UseSocket] = useState<WebSocket|null>()
   const cu  = useRef<cog.CognitoUser>()
   const web_status = useRef<"on"|"off">('off')
-  
+  const ss3 = useRef<S3Client>(new S3Client())
   const getSes2 = ()=>{
     console.log("cu2",cu)
     return cu.current?.getSignInUserSession()
@@ -80,6 +83,7 @@ export default function CreateContext({children}:{children:React.ReactNode}) {
       }
       Socket.onclose = (event)=>{
         console.log("close mes",event.reason)
+      
         if(web_status.current =='on')
             setTimeout(()=>UseSocket(new WebSocket(wsUrl)),3000)
       }
@@ -98,26 +102,29 @@ export default function CreateContext({children}:{children:React.ReactNode}) {
         let ses = await getSes()
         web_status.current ='on'
         await GenerateCredential(ses)
-        console.log("credential",credentiale.current)
+        console.log("credential",await credentiale.current())
         let dbb = new DynamoDB({region:'us-east-1',credentials:credentiale.current})
         db.current = DynamoDBDocument.from(dbb)
+        ss3.current = new S3Client({region:'us-east-1',credentials:credentiale.current}) 
         const ob:UserProp = {Username:'',sub:''}
         ob.email = ses.getIdToken().payload.email
         ob.firstname = ses.getIdToken().payload.name
         ob.lastname  =ses.getIdToken().payload['custom:hello']
         ob.sub = ses.getIdToken().payload.sub
-        ob.Username =  ses.getAccessToken().payload['username']
-        ob.picture  = ses.getIdToken().payload['custom:picture']
+        ob.Username =  ses.getAccessToken().payload['username']   
         ob.gender =  ses.getIdToken().payload['gender']
         ob.sub = ses.getAccessToken().payload['sub']
+        const picture   = ses.getIdToken().payload['custom:picture']
+        const com1 = new GetObjectCommand({Bucket:'friend-chat',Key:`${folder_user_img}/${picture}`})
+        ob.picture = picture?  await getSignedUrl(ss3.current, com1, { expiresIn: 60*60*24 }).catch(e=>''):''
+        console.log("User pic",ob.picture)
         UseUser(ob)
-      
         if(!Socket)
             UseSocket(new WebSocket(wsUrl))
         resolve('')
         console.log("hi")
       }catch(e){
-        reject(`my user err,${e.message} ${e.name}`) 
+        resolve(`my user err,${e.message} ${e.name}`) 
       }
     })
     aa.then()
@@ -150,7 +157,7 @@ export default function CreateContext({children}:{children:React.ReactNode}) {
    
   }
   return (
-    <v.Provider value={{usernameref,SignOut,GenerateCredential,credentiale,ListUsers,UseListUsers,User,UseUser,UseReload,UseSocket,searchparam,UseSearchParams,db, Socket,cu}}>
+    <v.Provider value={{getSes,usernameref,SignOut,GenerateCredential,credentiale,ListUsers,UseListUsers,User,UseUser,UseReload,UseSocket,searchparam,UseSearchParams,db, Socket,cu,ss3}}>
       {children}
     </v.Provider>
   )

@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "lib": [
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "strict": false,
+    "forceConsistentCasingInFileNames": true,
+    "noFallthroughCasesInSwitch": true,
+    "module": "nodenext",
+    "resolveJsonModule": true,
+    "moduleResolution": "nodenext",
+    "isolatedModules": true,
+    "noEmit": true,
+    
+  },
+  "ts-node": {"esm": true},  
+  "include": [
+    "**/*"    ]
+}

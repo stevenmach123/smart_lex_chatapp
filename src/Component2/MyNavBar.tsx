@@ -3,15 +3,17 @@ import Navbar from 'react-bootstrap/Navbar';
 import Container from 'react-bootstrap/Container';
 import Nav from 'react-bootstrap/Nav'
 import NavDropdown from 'react-bootstrap/NavDropdown';
-import { Link } from 'react-router-dom';
+import { Link,useNavigate } from 'react-router-dom';
+
 export default function MyNavBar() {
+  const navi = useNavigate()
   return (
    
        <Navbar expand="sm" className="navi-board"> 
             <Container>
             <Navbar.Collapse id="basic-navbar-nav"> 
             <Nav className="navs">
-                <Link className="no_link_effect" to="../"><a><i className="bi bi-arrow-left"></i></a></Link>
+              <a onClick={()=>navi(-1)} className="no_link_effect"><i className="bi bi-arrow-left"></i></a>
             </Nav>
             </Navbar.Collapse>
             </Container>

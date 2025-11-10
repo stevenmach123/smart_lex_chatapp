@@ -7,7 +7,7 @@ export const table1 = 'good_friend'
 
 export const table2 = 'chat_friend'
 export const axios9 = axios.create({
-    baseURL: 'http://localhost:3080',
+    baseURL: 'https://dx4k3cm6-3080.use.devtunnels.ms/',
     headers: {
       'Content-Type': 'application/json',
     },
@@ -15,6 +15,8 @@ export const axios9 = axios.create({
 export const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;  
 export const  regex = /^[A-Za-z]+$/
 export const pass_regrex =  /^(?=.*[A-Za-z])(?=.*\d).+$/;
+export const c_api = ""
+export const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export interface missingInfoProp{
     ttype:string,
     text:string
@@ -42,9 +44,9 @@ export interface UserProp{
 export interface Msg{
     firstname?:string, 
     lastname?:string,
-    picture?:string,
-    message?:string
+    message?:string,
     sub?:string,
     time?:string
     id?:string 
+    pictures?:string[]
 } 

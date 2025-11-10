@@ -7,21 +7,25 @@
     left:0;
     bottom:0;
     justify-content:space-between ;
-    border: 0px solid red;
+    flex-direction: column;
     width: 100%;
     height: fit-content;
     padding: 0.5em;
-
-    box-shadow: 0 1px 2px 0.3px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 -1.5px 2px 0.3px rgba(0, 0, 0, 0.1);
     background-color: rgb(251, 254, 255)
 }
-.chat_row >div.chat_feature{
+.chat_row2 {
+    display:flex;
+    justify-content:space-between ;
+
+} 
+.chat_row div.chat_feature{
+    display: inherit;
     align-self: flex-end;
-    position: relative;
-    top:-0.3em
+    gap:0.3em
 }
 .chat_row textarea{
-    max-height: 20em;
+    max-height: 15em;
     height:2em;
     margin-bottom: -0.1em;
 }
@@ -32,6 +36,7 @@
     flex-direction: column;
     padding:0.5em 0.3em;
     max-height:100%;
+    width:100%;
     flex-grow: 1;
     padding-bottom:4em;
     overflow-y:scroll;
@@ -40,30 +45,54 @@
 }
 .chat_message{
     display: flex;
-    gap:0.1em;
-    flex-direction: row;
-    max-width:70%;
     gap:0.3em;
+    flex-direction: row;
+    align-items: center;
+    max-width:94%;
+    border:0px solid red;
+   position:'relative'
   
 }
 .chat_message.reverse{
     flex-direction: row-reverse;
-    align-self: flex-end;
+    justify-self: flex-end;
+
 }
 
 .bubble_user{
     background-color: rgb(0, 122, 255);
     color: white;
     white-space: pre-wrap;
-    
+    width:fit-content;
+    align-self: flex-end;
 }
 .bubble_other{
     background-color: rgb(240, 240, 240);
     color: black;
     white-space: pre-wrap;
+    width:fit-content;
+    align-self: flex-start;
 }
+.images_chat{
+  object-fit: cover;
+  width: 8em;
+  height:8em;
+  cursor: pointer;   
+  border:0px solid red;
+  align-self: flex-end;
 
-
+}
+.time{
+    margin-left: auto;
+    margin-right: auto;
+    width: fit-content;
+    border:0px solid red;
+    margin-bottom:0.3em;
+    font-size: 0.8em;
+}
+.displayno{
+    display:none
+}
 
 .no_button{
     border:none;
@@ -88,8 +117,25 @@
     transform: translateY(-100%);
 }
 .parent > div{
-    border: 1px solid red;
+    border: 0px solid red;
    
 }
+.check_ci .form-check-input{
+    border-radius: 50% !important;
+    margin-right: -2em !important;
+
+}
+.images_up{
+    display: flex;
+    overflow-x: scroll;
+    gap:0.2em;
+    margin-bottom:1em;
+}
+
+.testt{
+    background-color: rgb(224, 236, 240);
+    display:inherit
+}
+
 
 
