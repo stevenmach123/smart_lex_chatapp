@@ -26,7 +26,7 @@ app.use(cors({origin:["https://dx4k3cm6-3000.use.devtunnels.ms","http://localhos
 app.use(express.json({limit:'1gb'}));
 app.use(express.urlencoded({ extended: true }));
 const cip = new pro.CognitoIdentityProvider({region:'us-east-1'})   
-const open  =  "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"
+const open  =  ""
 const userpoolid = "us-east-1_fz9Xqf1sq"
 const ClientId  = "t610eakl7nroij3d8r5sd0m25"
 const  identityPoolId = "us-east-1:cc273fe8-c7a9-484f-af95-6b87fde69ea2"
