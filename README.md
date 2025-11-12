@@ -1,3 +1,4 @@
+- **Link**: https://chatfriend-de.web.app/
 - **Real-time Communication**: Powered by AWS API Gateway WebSocket and AWS Lambda for instant messaging
 - **Smart Reply Suggestions**: Integrated with Amazon Lex to provide intelligent response recommendations  
 - **Generative AI Capabilities**: Enhanced with Amazon Bedrock using GPT-4-o model for natural and context-aware conversations
